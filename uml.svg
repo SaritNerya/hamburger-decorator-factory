@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Hamburger Stand — Decorator &amp; Factory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Chewy&family=Baloo+2:wght@500;700;800&display=swap');
+  :root{
+    --sun:#ffcf3f;
+    --sun-2:#ffe08a;
+    --ink:#2b1d12;
+    --tomato:#e8492a;
+    --lettuce:#5ea94c;
+    --cream:#fff7e6;
+    --bun:#f0a838;
+    --line:#2b1d12;
+    --display:'Chewy', cursive;
+    --body:'Baloo 2', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background: var(--sun);
+    background-image: radial-gradient(circle at 20px 20px, rgba(255,255,255,.25) 2px, transparent 2px);
+    background-size: 26px 26px;
+    color:var(--ink);
+    font-family:var(--body);
+    padding:34px 20px 60px;
+  }
+  .wrap{max-width:980px;margin:0 auto;}
+
+  h1{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(38px,7vw,64px);
+    margin:0 0 6px;
+    color:var(--tomato);
+    -webkit-text-stroke: 2px var(--ink);
+    text-stroke: 2px var(--ink);
+    transform: rotate(-1.2deg);
+  }
+  .tagline{
+    font-weight:800;font-size:15px;color:var(--ink);
+    background:var(--cream); display:inline-block; padding:6px 14px;
+    border:3px solid var(--ink); border-radius:999px; transform:rotate(1deg);
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .sub{font-size:14.5px;line-height:1.7;max-width:640px;margin-top:16px;color:#4a3420;}
+  .sub b{color:var(--ink);}
+
+  .col-left{ display:inline-block; width:42%; vertical-align:top; }
+  .col-right{ display:inline-block; width:56%; margin-left:2%; vertical-align:top; }
+  @media (max-width:800px){
+    .col-left,.col-right{ display:block; width:100%; margin-left:0; }
+  }
+
+  .card{
+    background:var(--cream);
+    border:3px solid var(--ink);
+    border-radius:20px;
+    padding:18px;
+    margin-top:22px;
+    box-shadow:5px 5px 0 var(--ink);
+  }
+  .card h2{
+    font-family:var(--display); font-weight:400; font-size:22px; margin:0 0 12px; color:var(--ink);
+  }
+
+  .row{ margin-bottom:6px; }
+  button{
+    font-family:var(--body); font-weight:700;
+    background:#fff;
+    color:var(--ink);
+    border:3px solid var(--ink);
+    padding:10px 15px;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:14px;
+    margin:0 8px 10px 0;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:.12s transform;
+  }
+  button:hover{ transform:translate(-1px,-2px); }
+  button:active{ transform:translate(1px,2px); box-shadow:1px 1px 0 var(--ink); }
+  button.active{ background:var(--tomato); color:#fff; }
+  button[disabled]{ opacity:.4; cursor:not-allowed; }
+  button.serve{ background:var(--lettuce); color:#fff; }
+  button.reset{ background:transparent; box-shadow:none; border-color:#c9b48b; color:#8a7350; }
+
+  #burger{
+    display:block; text-align:center; min-height:230px; padding-top:10px;
+  }
+  .layer{
+    display:block; margin:0 auto 4px;
+    height:26px; border-radius:14px; border:2.5px solid var(--ink);
+    font-family:var(--body); font-size:11.5px; font-weight:700; color:var(--ink);
+    line-height:22px;
+  }
+  .bun-top{ width:230px; height:40px; border-radius:120px 120px 16px 16px; background:var(--bun); }
+  .bun-bottom{ width:230px; height:30px; border-radius:16px 16px 60px 60px; background:var(--bun); }
+  .patty{ width:220px; background:#7a4a2b; color:#fff; }
+  .ch{ width:210px; background:#f6d06b; }
+  .or{ width:210px; background:#f3e2b0; }
+  .sa{ width:210px; background:var(--lettuce); color:#fff; }
+  .fe{ width:210px; background:#fff3c4; }
+
+  #output{
+    font-family:var(--body); font-weight:700;
+    font-size:14px; color:var(--ink);
+    background:#fff;
+    border:3px dashed var(--tomato);
+    border-radius:16px;
+    padding:14px;
+    margin-top:16px;
+    min-height:50px;
+  }
+  #output .muted{ color:#a8946f; font-weight:500; }
+
+  footer{ margin-top:26px; color:#5c4527; font-size:12.5px; line-height:1.7; }
+  footer a{ color:var(--tomato); font-weight:700; text-decoration:none; border-bottom:2px dotted var(--tomato); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Hamburger Stand 🍔</h1>
+  <span class="tagline">Factory-made buns, Decorator-stacked toppings!</span>
+  <p class="sub">
+    Pick a base burger — built by <b>HamburgerFactory</b> — then pile on toppings in whatever order makes you
+    happy. Every topping is a <b>Decorator</b> wrapping the burger you already have, so the base burger never
+    finds out toppings even exist.
+  </p>
+
+  <div class="col-left">
+    <div class="card">
+      <h2>1 · Pick your burger</h2>
+      <div class="row" id="burgers">
+        <button data-code="cl">🍔 Classic</button>
+        <button data-code="sp">🌶️ Spicy</button>
+        <button data-code="la">🐑 Lamb</button>
+        <button data-code="hm">🏠 Homemade</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2 · Pile it high</h2>
+      <div class="row" id="toppings">
+        <button data-code="ch" disabled>🍟 Chips</button>
+        <button data-code="or" disabled>🧅 Onion rings</button>
+        <button data-code="sa" disabled>🥬 Salad</button>
+        <button data-code="fe" disabled>🍳 Fried egg</button>
+      </div>
+      <div class="row">
+        <button class="serve" id="serveBtn" disabled>serve() 🎉</button>
+        <button class="reset" id="resetBtn">start over</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="card">
+      <h2>Your decorator stack</h2>
+      <div id="burger"></div>
+      <div id="output"><span class="muted">Choose a burger to start building…</span></div>
+    </div>
+  </div>
+
+  <footer>
+    This page mirrors <code>HamburgerFactory</code>, <code>ToppingFactory</code> and the
+    <code>HamburgerDecorator</code> chain in plain JavaScript for the visual. See the <a href="README.md">README</a>
+    to run the real Java program.
+  </footer>
+</div>
+
+<script>
+const burgerNames = {cl:"ClassicHamburger", sp:"SpicyHamburger", la:"LambHamburger", hm:"HomemadeHamburger"};
+const toppingText = {ch:"with chips", or:"with onion rings", sa:"with salad", fe:"with fried egg"};
+const toppingClass = {ch:"ch", or:"or", sa:"sa", fe:"fe"};
+const toppingLabel = {ch:"chips", or:"onion rings", sa:"salad", fe:"fried egg"};
+
+let base = null;
+let chain = [];
+
+const burgerBtns = document.querySelectorAll('#burgers button');
+const toppingBtns = document.querySelectorAll('#toppings button');
+const serveBtn = document.getElementById('serveBtn');
+const resetBtn = document.getElementById('resetBtn');
+const burgerEl = document.getElementById('burger');
+const outputEl = document.getElementById('output');
+
+function pickBurger(code){
+  base = code; chain = [];
+  burgerBtns.forEach(b=>b.classList.toggle('active', b.dataset.code===code));
+  toppingBtns.forEach(b=>b.disabled=false);
+  serveBtn.disabled = false;
+  renderBurger();
+  outputEl.innerHTML = '<span class="muted">new '+burgerNames[base]+'()  — add toppings, then hit serve()</span>';
+}
+function addTopping(code){
+  if(!base) return;
+  chain.push(code);
+  renderBurger();
+}
+function serve(){
+  if(!base) return;
+  let result = burgerNames[base];
+  chain.forEach(code=>{ result += " " + toppingText[code]; });
+  outputEl.textContent = result;
+}
+function reset(){
+  base = null; chain = [];
+  burgerBtns.forEach(b=>b.classList.remove('active'));
+  toppingBtns.forEach(b=>b.disabled=true);
+  serveBtn.disabled = true;
+  renderBurger();
+  outputEl.innerHTML = '<span class="muted">Choose a burger to start building…</span>';
+}
+function renderBurger(){
+  burgerEl.innerHTML = '';
+  if(!base){ return; }
+  const bottom = document.createElement('div');
+  bottom.className = 'layer bun-bottom';
+  burgerEl.appendChild(bottom);
+  const patty = document.createElement('div');
+  patty.className = 'layer patty';
+  patty.textContent = burgerNames[base];
+  burgerEl.appendChild(patty);
+  chain.forEach(code=>{
+    const l = document.createElement('div');
+    l.className = 'layer ' + toppingClass[code];
+    l.textContent = toppingLabel[code];
+    burgerEl.appendChild(l);
+  });
+  const top = document.createElement('div');
+  top.className = 'layer bun-top';
+  burgerEl.appendChild(top);
+}
+
+burgerBtns.forEach(btn=>btn.addEventListener('click', ()=>pickBurger(btn.dataset.code)));
+toppingBtns.forEach(btn=>btn.addEventListener('click', ()=>addTopping(btn.dataset.code)));
+serveBtn.addEventListener('click', serve);
+resetBtn.addEventListener('click', reset);
+
+// ---- autoplay mode, used only to generate the README preview GIF ----
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+async function autoplay(){
+  await sleep(200);  pickBurger('sp');
+  await sleep(500);  addTopping('fe');
+  await sleep(500);  addTopping('sa');
+  await sleep(500);  addTopping('or');
+  await sleep(500);  serve();
+}
+if(location.hash === '#autoplay'){ autoplay(); }
+</script>
+</body>
+</html>
